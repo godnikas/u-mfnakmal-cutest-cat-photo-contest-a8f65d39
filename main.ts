@@ -49,7 +49,11 @@ if (bytes.length < 24) {
   process.exit(1);
 }
 // PNG dimensions live in the IHDR chunk: width at bytes 16-19, height at
-// bytes 20-23, both big-endian uint32.
+// bytes 20-23, both big-endian uint32. Bytes 12-15 must spell "IHDR".
+if (bytes.subarray(12, 16).toString("ascii") !== "IHDR") {
+  console.error("output is not a PNG file: first chunk is not IHDR");
+  process.exit(1);
+}
 const width = bytes.readUInt32BE(16);
 const height = bytes.readUInt32BE(20);
 if (width !== SIDE || height !== SIDE) {
